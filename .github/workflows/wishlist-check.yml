@@ -1,0 +1,62 @@
+name: Wishlist browser checks
+on:
+  push:
+    branches: [main]
+    paths: ['index.html','catalog.js','photos.js','offers.js','.github/workflows/wishlist-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test catalog, filters, responsive layout and photo requests
+        run: |
+          python3 -m http.server 8765 > /tmp/wishlist-server.log 2>&1 &
+          node <<'JS'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage({viewport:{width:1440,height:900}});
+            const errors=[]; page.on('pageerror', e=>errors.push(e.message));
+            await page.goto('http://127.0.0.1:8765/', {waitUntil:'domcontentloaded'});
+            assert.equal(await page.locator('#gifts .card').count(),48);
+            assert.equal(await page.locator('#packs .card').count(),9);
+            assert.equal(await page.locator('#gifts .card[data-rating="5"]').count(),23);
+            await page.selectOption('#priority','5');
+            assert.equal(await page.locator('#gifts .card').count(),23);
+            await page.fill('#q','Beryl');
+            assert.equal(await page.locator('#gifts .card').count(),1);
+            await page.click('#reset');
+            assert.equal(await page.locator('#gifts .card').count(),48);
+            await page.selectOption('#budget','5000');
+            assert(await page.locator('#gifts .card').count()>0);
+            await page.click('#reset');
+            await page.getByRole('button',{name:'Игры',exact:true}).click();
+            assert.equal(await page.locator('#gifts .card').count(),4);
+            await page.click('#reset');
+            for(const width of [1440,390,320]){
+              await page.setViewportSize({width,height:844});
+              assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow '+width);
+            }
+            const pictureUrls=await page.locator('#gifts img').evaluateAll(imgs=>imgs.map(i=>i.src));
+            assert(pictureUrls.length>=48);
+            const pics=await page.evaluate(async urls=>Promise.all(urls.map(url=>new Promise(resolve=>{
+              const i=new Image();let done=false;const finish=ok=>{if(!done){done=true;resolve({url,ok})}};
+              i.referrerPolicy='no-referrer';i.onload=()=>finish(true);i.onerror=()=>finish(false);i.src=url;setTimeout(()=>finish(false),18000);
+            }))),pictureUrls);
+            console.log('Photo check:',pics.filter(p=>p.ok).length+'/'+pics.length);
+            for(const p of pics.filter(p=>!p.ok))console.log('Photo unavailable:',p.url);
+            assert.deepEqual(errors,[]);
+            await browser.close();
+            console.log('PASS: catalog, bundles, filter, search, reset, responsive widths and JS errors');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
