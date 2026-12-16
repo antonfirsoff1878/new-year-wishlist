@@ -303,9 +303,9 @@ const catalogItems = [
     "url": "https://www.bagandwallet.ru/collection/nesessery-alpaka/product/sumka-nesesser-alpaka-elements-tech-case-mini-v2-kupit",
     "linkType": "В магазин",
     "photos": [
-      "https://www.425degree.com/media/amasty/webp/web_officer/alpaka/Alpaka_Elements_Tech_Case_Mini_2_png.webp"
+      "https://cdn.shopify.com/s/files/1/0058/6514/4418/files/TECHCASEMINIV2XPACBROWNWEB13.jpg"
     ],
-    "photoNote": "Фото модели Mini, материал и версия V2 могут отличаться.",
+    "photoNote": "Фото версии Mini V2 в коричневом цвете; цвет и материал у продавца могут отличаться.",
     "alternative": "Органайзер техники"
   },
   {
@@ -598,7 +598,7 @@ const catalogItems = [
     "url": "https://paragonstore.ru/brand-maison-margiela/r-perfume-sets",
     "linkType": "Ассортимент",
     "photos": [
-      "https://www.sephora.com/productimages/product/p470042-av-26-zoom.jpg"
+      "https://www.myperfumeshop.com.au/cdn/shop/products/maison-margiela-miniature-discovery-set-gift-set-471007.jpg?v=1663090631&width=940"
     ],
     "photoNote": "Фото набора из пяти миниатюр; проверить объём и состав.",
     "warning": "Проверить объём и число миниатюр, оригинальность."
