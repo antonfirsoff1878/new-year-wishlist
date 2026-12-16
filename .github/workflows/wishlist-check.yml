@@ -2,7 +2,7 @@ name: Wishlist browser checks
 on:
   push:
     branches: [main]
-    paths: ['index.html','catalog.js','photos.js','offers.js','.github/workflows/wishlist-check.yml']
+    paths: ['index.html','catalog-v2.js','catalog.js','photos.js','offers.js','.github/workflows/wishlist-check.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,7 @@ jobs:
           node <<'JS'
           const { chromium } = require('playwright');
           const assert = require('node:assert/strict');
+          const {catalogItems, catalogPacks} = require('node:vm').runInNewContext(require('node:fs').readFileSync('catalog-v2.js','utf8')+'\n;({catalogItems,catalogPacks})');
           (async () => {
             const browser = await chromium.launch({headless:true});
             const page = await browser.newPage({viewport:{width:1440,height:900}});
@@ -31,6 +32,44 @@ jobs:
             assert.equal(await page.locator('#gifts .card').count(),48);
             assert.equal(await page.locator('#packs .card').count(),9);
             assert.equal(await page.locator('#gifts .card[data-rating="5"]').count(),23);
+            assert.equal(new Set(catalogItems.map(i=>i.id)).size,51);
+            assert.deepEqual(Array.from(catalogItems, i=>i.rating),[4,4,3,3,3,4,3,3,4,5,4,5,5,4,5,5,5,4,3,5,5,5,5,1,4,4,4,5,5,4,5,1,3,4,5,3,4,4,3,5,5,5,5,4,5,5,5,5,1,4,5]);
+            for(const item of catalogItems.filter(i=>i.rating>1)){
+              const card=page.locator('#gifts .card[data-id="'+item.id+'"]');
+              assert.equal(await card.count(),1,item.id);
+              assert.equal(await card.locator('h3').textContent(),item.name,item.id);
+              assert.equal(await card.locator('.desc').textContent(),item.description,item.id);
+              assert.equal(await card.locator('.shop').getAttribute('href'),item.url,item.id);
+              assert.equal(await card.getAttribute('data-rating'),String(item.rating),item.id);
+              assert(item.description.length>0&&item.photos.length>0&&item.price>0,item.id);
+            }
+            const semanticChecks={
+              'xiaomi-massage-gun-mini-2': /массажный пистолет/,
+              'xiaomi-mjdrb02pl': /термокружка-чайник/,
+              'beurer-fw20': /грелка для ног/,
+              'soundcore-sleep-a20': /наушники для сна/,
+              'panasonic-ew1511': /ирригатор/,
+              'oclean-x-pro-digital': /зубная щётка/,
+              'curaprox-ctc203-cs1006': /скребка для языка/,
+              'beurer-mp64': /маникюрно-педикюрный/,
+              'essential-parfums-discovery': /Essential Parfums/,
+              'maison-margiela-replica-discovery': /Replica/,
+              'etat-libre-dorange-discovery': /Etat Libre/,
+              'cocktail-smoker': /коптильня/,
+              'inkbird-isv-100w': /термостат/,
+              'inkbird-isv-200ru': /термостат/,
+              'kitfort-kt-1503-2': /Вакуумный упаковщик/,
+              'philips-gozero-viva': /карбонатор/,
+              'kitfort-kt-1815': /кубики льда/,
+              'rolife-magic-house': /конструктор/,
+              'glassbaker-certificate': /мастер-класс/
+            };
+            for(const [id,pattern] of Object.entries(semanticChecks)){
+              assert.match(await page.locator('#gifts .card[data-id="'+id+'"] .desc').textContent(),pattern,id);
+            }
+            for(const pack of catalogPacks){
+              assert(pack.items.every(id=>catalogItems.some(i=>i.id===id&&i.rating>1)),pack.name);
+            }
             await page.selectOption('#priority','5');
             assert.equal(await page.locator('#gifts .card').count(),23);
             await page.fill('#q','Beryl');
