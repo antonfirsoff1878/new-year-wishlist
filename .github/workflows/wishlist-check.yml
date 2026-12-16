@@ -29,8 +29,8 @@ jobs:
             const page = await browser.newPage({viewport:{width:1440,height:900}});
             const errors=[]; page.on('pageerror', e=>errors.push(e.message));
             await page.goto('http://127.0.0.1:8765/', {waitUntil:'domcontentloaded'});
-            assert.deepEqual(await page.locator('#shortlist .pick').evaluateAll(cards=>cards.map(c=>c.dataset.id)),['glinet-beryl-7','alpaka-tech-case-mini-v2','xiaomi-massage-gun-mini-2','philips-gozero-viva','inkbird-isv-200ru','trimui-smart-pro']);
-            for(const item of catalogItems.filter(i=>['glinet-beryl-7','alpaka-tech-case-mini-v2','xiaomi-massage-gun-mini-2','philips-gozero-viva','inkbird-isv-200ru','trimui-smart-pro'].includes(i.id))){
+            assert.deepEqual(await page.locator('#shortlist .pick').evaluateAll(cards=>cards.map(c=>c.dataset.id)),['glinet-beryl-7','alpaka-tech-case-mini-v2','xiaomi-massage-gun-mini-2','philips-gozero-viva','inkbird-isv-200ru']);
+            for(const item of catalogItems.filter(i=>['glinet-beryl-7','alpaka-tech-case-mini-v2','xiaomi-massage-gun-mini-2','philips-gozero-viva','inkbird-isv-200ru'].includes(i.id))){
               const pick=page.locator('#shortlist .pick[data-id="'+item.id+'"]');
               assert.equal(await pick.locator('h3').textContent(),item.name);
               assert.equal(await pick.locator('.shop').getAttribute('href'),item.url);
@@ -81,9 +81,9 @@ jobs:
             assert.equal(await page.locator('#gifts .card').count(),23);
             await page.fill('#q','Beryl');
             assert.equal(await page.locator('#gifts .card').count(),1);
-            await page.locator('#shortlist .pick[data-id="trimui-smart-pro"] a[href="#gift-trimui-smart-pro"]').click();
+            await page.locator('#shortlist .pick[data-id="inkbird-isv-200ru"] a[href="#gift-inkbird-isv-200ru"]').click();
             assert.equal(await page.locator('#gifts .card').count(),48);
-            assert.equal(await page.locator('#gift-trimui-smart-pro').count(),1);
+            assert.equal(await page.locator('#gift-inkbird-isv-200ru').count(),1);
             await page.click('#reset');
             assert.equal(await page.locator('#gifts .card').count(),48);
             await page.selectOption('#budget','5000');
