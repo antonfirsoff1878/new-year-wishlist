@@ -10,7 +10,7 @@ const catalogItems = [
     "url": "https://www.ozon.ru/product/pikselnyy-displey-i-umnye-chasy-divoom-times-gate-led-ekrany-wi-fi-serebristyy-silver-1702019160/",
     "linkType": "В магазин",
     "photos": [
-      "https://www.maccenter.vn/Accessories/Divoom-TimesGate-Silver-A.jpg"
+      "https://divoom.com/cdn/shop/files/613a6d2010982d58ab4e6ef382f26670.jpg?v=1706154925&width=1400"
     ]
   },
   {
@@ -331,7 +331,7 @@ const catalogItems = [
     "url": "https://www.wildberries.ru/catalog/1015930463/detail.aspx",
     "linkType": "В магазин",
     "photos": [
-      "https://wifi.com.vn/media/product/5388_router_wifi_7_gl_inet_beryl_7_gl_mt3600be__5_.jpg"
+      "https://static.gl-inet.com/blog/images/2026/02/press_mt3600be.jpg"
     ],
     "warning": "Нужна версия Beryl 7 GL-MT3600BE, не Beryl AX. Уточнить региональную прошивку.",
     "priceNote": "Ориентир из индексированной карточки Wildberries; запасное предложение — 7 886 ₽.",
@@ -598,7 +598,7 @@ const catalogItems = [
     "url": "https://paragonstore.ru/brand-maison-margiela/r-perfume-sets",
     "linkType": "Ассортимент",
     "photos": [
-      "https://www.maisonmargiela-fragrances.us/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-margiela-master-catalog/default/dw8ce254ff/images/products/MM300/Main%20Image_gift%20set.jpg?q=70&sfrm=jpg&sh=720&sm=cut&sw=720"
+      "https://www.sephora.com/productimages/product/p470042-av-26-zoom.jpg"
     ],
     "photoNote": "Фото набора из пяти миниатюр; проверить объём и состав.",
     "warning": "Проверить объём и число миниатюр, оригинальность."
